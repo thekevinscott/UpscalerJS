@@ -77,7 +77,7 @@
     "eslint": "10.8.0",
     "eslint-config-prettier": "10.1.8",
     "fs-extra": "11.4.0",
-    "glob": "^13.0.0",
+    "glob": "^14.0.6",
     "globals": "17.9.0",
     "inquirer": "14.0.2",
     "mocha": "11.8.0",
