@@ -75,7 +75,7 @@ describe('Desktop & Mobile Browser Integration Tests', () => {
   });
 
   test.each(browserOptions)("%j", async (capabilities: BrowserOption) => {
-    driver = getDriver({ ...capabilities, build }, { verbose: VERBOSE });
+    driver = getDriver({ ...capabilities, build });
     const ROOT_URL = toRemoteURL(await testRunner.getServerURL());
     await driver.get(ROOT_URL);
     await driver.wait(async () => {
@@ -102,7 +102,7 @@ describe('Desktop & Mobile Browser Integration Tests', () => {
       document.body.querySelector('#output')!.innerHTML = `${document.title} | Complete`;
       return data;
     }, { fixturePath, modelPath, });
-    await printLogs(driver, capabilities);
+    await printLogs(driver, capabilities, VERBOSE);
     expect(result).toMatchImage(path.resolve(PIXEL_UPSAMPLER_DIR, "x4/result.png"));
   });
 });

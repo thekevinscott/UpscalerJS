@@ -1,6 +1,6 @@
 import path from 'path';
 
-import webdriver, { WebDriver, ThenableWebDriver, Builder, logging } from 'selenium-webdriver';
+import webdriver, { WebDriver, ThenableWebDriver, logging } from 'selenium-webdriver';
 import * as dotenv from 'dotenv';
 import { ROOT_DIR } from '@internals/common/constants';
 import { exists, readFile, writeFile } from '@internals/common/fs';
@@ -45,13 +45,8 @@ prefs.setLevel(logging.Type.BROWSER, logging.Level.INFO);
  */
 export const serverURL = `http://${username}:${accessKey}@hub-cloud.browserstack.com/wd/hub`;
 export const DEFAULT_CAPABILITIES = {
-  'build': env.BROWSERSTACK_BUILD_NAME,
-  'project': env.BROWSERSTACK_PROJECT_NAME,
-  // Route the remote browser back to the test server running on the CI
-  // runner via the BrowserStack Local tunnel. The localIdentifier must match
-  // the one passed to the setup-local GitHub Action (it exports it as env).
-  'browserstack.local': true,
-  'browserstack.localIdentifier': env.BROWSERSTACK_LOCAL_IDENTIFIER,
+  build: env.BROWSERSTACK_BUILD_NAME,
+  project: env.BROWSERSTACK_PROJECT_NAME,
 }
 
 /****
@@ -87,15 +82,49 @@ export const getBrowserstackAccessKey = () => env.BROWSERSTACK_ACCESS_KEY;
 
 export const getBrowserOptions = (filter?: FilterBrowserOption): Array<BrowserOption> => browserOptions.filter(filter || Boolean);
 
-type Capabilities = Parameters<Builder['withCapabilities']>[0];
-export const getDriver = (capabilities: Capabilities, { verbose }: { verbose?: boolean } = {}): ThenableWebDriver => new webdriver.Builder()
+// Legacy real-device entries name the platform, not the browser.
+const MOBILE_BROWSER_NAMES: Record<string, string> = {
+  android: 'chrome',
+  iphone: 'safari',
+  ipad: 'safari',
+};
+
+type DriverOptions = BrowserOption & { build?: string; project?: string };
+
+export const toW3CCapabilities = ({
+  os,
+  os_version,
+  browser,
+  browser_version,
+  device,
+  real_mobile,
+  browserName,
+  build = DEFAULT_CAPABILITIES.build,
+  project = DEFAULT_CAPABILITIES.project,
+}: DriverOptions) => {
+  const name = browserName ?? browser;
+  return {
+    browserName: (name && MOBILE_BROWSER_NAMES[name.toLowerCase()]) ?? name,
+    ...(browser_version ? { browserVersion: browser_version } : {}),
+    'bstack:options': {
+      ...(os ? { os } : {}),
+      osVersion: os_version,
+      ...(device ? { deviceName: device } : {}),
+      ...(real_mobile ? { realMobile: real_mobile } : {}),
+      buildName: build,
+      projectName: project,
+      // Route the remote browser back to the CI runner through the
+      // BrowserStack Local tunnel started by the setup-local action.
+      local: 'true',
+      localIdentifier: env.BROWSERSTACK_LOCAL_IDENTIFIER,
+    },
+  };
+};
+
+export const getDriver = (options: DriverOptions): ThenableWebDriver => new webdriver.Builder()
   .usingServer(serverURL)
   .setLoggingPrefs(prefs)
-  .withCapabilities({
-    ...DEFAULT_CAPABILITIES,
-    ...capabilities,
-    verbose,
-  })
+  .withCapabilities(toW3CCapabilities(options))
   .build();
 
 export const printLogs = async (driver: WebDriver, capabilities: BrowserOption, verbose = false) => {
