@@ -20,7 +20,7 @@
     "dev:node": "wireit",
     "docs:build": "wireit",
     "docs:start": "wireit",
-    "preinstall": "wireit",
+    "preinstall": "npx only-allow pnpm",
     "liteinstall": "wireit",
     "postinstall": "wireit",
     "example:start": "wireit",
@@ -176,9 +176,6 @@
     },
     "docs:start": {
       "command": "pnpm --filter=\"@upscalerjs/docs\" start"
-    },
-    "preinstall": {
-      "command": "npx only-allow pnpm"
     },
     "liteinstall": {
       "command": "pnpm --filter=!\"@upscalerjs/docs\" --filter=!\"@upscalerjs/examples.*\" install"
