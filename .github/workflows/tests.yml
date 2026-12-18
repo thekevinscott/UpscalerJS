@@ -62,7 +62,8 @@ jobs:
 
   unit-browser-playwright:
     name: 'Unit / Browser / Playwright'
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no chromium-headless-shell build for ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: 'Checkout repository'
