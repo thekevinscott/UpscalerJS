@@ -37,8 +37,8 @@
   },
   {
     "browserName": "Android",
-    "os_version": "11.0",
-    "device": "Samsung Galaxy S21 Ultra",
+    "os_version": "13.0",
+    "device": "Samsung Galaxy S23 Ultra",
     "real_mobile": "true"
   },
   {
