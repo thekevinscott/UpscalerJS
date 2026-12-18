@@ -89,22 +89,25 @@ const MOBILE_BROWSER_NAMES: Record<string, string> = {
   ipad: 'safari',
 };
 
+const toBrowserName = ({ browserName, browser }: BrowserOption) => {
+  const name = browserName ?? browser;
+  return (name && MOBILE_BROWSER_NAMES[name.toLowerCase()]) ?? name;
+};
+
 type DriverOptions = BrowserOption & { build?: string; project?: string };
 
-export const toW3CCapabilities = ({
-  os,
-  os_version,
-  browser,
-  browser_version,
-  device,
-  real_mobile,
-  browserName,
-  build = DEFAULT_CAPABILITIES.build,
-  project = DEFAULT_CAPABILITIES.project,
-}: DriverOptions) => {
-  const name = browserName ?? browser;
+export const toW3CCapabilities = (options: DriverOptions) => {
+  const {
+    os,
+    os_version,
+    browser_version,
+    device,
+    real_mobile,
+    build = DEFAULT_CAPABILITIES.build,
+    project = DEFAULT_CAPABILITIES.project,
+  } = options;
   return {
-    browserName: (name && MOBILE_BROWSER_NAMES[name.toLowerCase()]) ?? name,
+    browserName: toBrowserName(options),
     ...(browser_version ? { browserVersion: browser_version } : {}),
     'bstack:options': {
       ...(os ? { os } : {}),
@@ -149,7 +152,7 @@ export const printLogs = async (driver: WebDriver, capabilities: BrowserOption, 
     }
   }
 
-  if (capabilities?.browserName === 'safari') {
+  if (toBrowserName(capabilities) === 'safari') {
     if (verbose) {
       console.log('Not printing logs, because it is Safari')
     }
